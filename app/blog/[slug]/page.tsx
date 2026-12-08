@@ -18,7 +18,8 @@ export function generateStaticParams() {
   return getPublishedArticles().map(a => ({ slug: a.slug }))
 }
 
-export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
+export async function generateMetadata({ params: paramsPromise }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const params = await paramsPromise;
   const article = getArticleBySlug(params.slug)
   if (!article || article.draft) return { title: 'Not Found' }
   const url = `${siteConfig.url}/blog/${article.slug}/`
@@ -40,7 +41,8 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   }
 }
 
-export default function BlogPostPage({ params }: { params: { slug: string } }) {
+export default async function BlogPostPage({ params: paramsPromise }: { params: Promise<{ slug: string }> }) {
+  const params = await paramsPromise;
   const article = getArticleBySlug(params.slug)
   if (!article || article.draft) notFound()
 

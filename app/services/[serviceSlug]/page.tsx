@@ -6,7 +6,7 @@ import { getServiceContentBySlug } from '@/data/serviceContent'
 import { siteConfig } from '@/data/site'
 
 interface Props {
-  params: { serviceSlug: string }
+  params: Promise<{ serviceSlug: string }>
 }
 
 // Pre-render all 5 service pages at build time
@@ -14,7 +14,8 @@ export function generateStaticParams() {
   return services.map(s => ({ serviceSlug: s.slug }))
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params: paramsPromise }: Props): Promise<Metadata> {
+  const params = await paramsPromise;
   const content = getServiceContentBySlug(params.serviceSlug)
   const service = getServiceBySlug(params.serviceSlug)
 
@@ -33,7 +34,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
-export default function ServicePage({ params }: Props) {
+export default async function ServicePage({ params: paramsPromise }: Props) {
+  const params = await paramsPromise;
   const service = getServiceBySlug(params.serviceSlug)
   const content = getServiceContentBySlug(params.serviceSlug)
 

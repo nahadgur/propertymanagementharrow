@@ -5,14 +5,15 @@ import { avatarContent, getAvatarBySlug, getAllAvatarSlugs } from '@/data/avatar
 import { siteConfig } from '@/data/site'
 
 interface Props {
-  params: { avatar: string }
+  params: Promise<{ avatar: string }>
 }
 
 export function generateStaticParams() {
   return getAllAvatarSlugs().map(slug => ({ avatar: slug }))
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params: paramsPromise }: Props): Promise<Metadata> {
+  const params = await paramsPromise;
   const avatar = getAvatarBySlug(params.avatar)
   if (!avatar) return { title: 'Not Found' }
 
@@ -29,7 +30,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
-export default function AvatarPage({ params }: Props) {
+export default async function AvatarPage({ params: paramsPromise }: Props) {
+  const params = await paramsPromise;
   const avatar = getAvatarBySlug(params.avatar)
   if (!avatar) notFound()
 

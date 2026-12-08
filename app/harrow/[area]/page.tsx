@@ -5,14 +5,15 @@ import { spokeAreas, getSpokeBySlug, getAllSpokeSlugs } from '@/data/harrowData'
 import { siteConfig } from '@/data/site'
 
 interface Props {
-  params: { area: string }
+  params: Promise<{ area: string }>
 }
 
 export function generateStaticParams() {
   return getAllSpokeSlugs().map(slug => ({ area: slug }))
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params: paramsPromise }: Props): Promise<Metadata> {
+  const params = await paramsPromise;
   const area = getSpokeBySlug(params.area)
   if (!area) return { title: 'Area Not Found' }
 
@@ -29,7 +30,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
-export default function SpokeAreaPage({ params }: Props) {
+export default async function SpokeAreaPage({ params: paramsPromise }: Props) {
+  const params = await paramsPromise;
   const area = getSpokeBySlug(params.area)
   if (!area) notFound()
 

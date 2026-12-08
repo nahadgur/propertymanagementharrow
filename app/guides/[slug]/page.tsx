@@ -24,7 +24,8 @@ const TOOL_LABELS: Record<string, string> = {
   'void-cost-calculator': 'Void cost calculator',
 }
 
-export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
+export async function generateMetadata({ params: paramsPromise }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const params = await paramsPromise;
   const guide = getGuideBySlug(params.slug)
   if (!guide) return { title: 'Guide not found' }
   const url = `${siteConfig.url}/guides/${guide.slug}/`
@@ -46,7 +47,8 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   }
 }
 
-export default function GuideHubPage({ params }: { params: { slug: string } }) {
+export default async function GuideHubPage({ params: paramsPromise }: { params: Promise<{ slug: string }> }) {
+  const params = await paramsPromise;
   const guide = getGuideBySlug(params.slug)
   if (!guide) notFound()
 
